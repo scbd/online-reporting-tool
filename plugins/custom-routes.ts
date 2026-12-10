@@ -141,7 +141,7 @@ function findMatchingRoute($appRoutes, to, from){
 
             const route = useRoute();
             const url = resolveUrlParams( matchedRoute.url, params);
-            return {path:url, query: route.query, params:route.params};
+            return {path:url, query: route.query, params:route.params, hash: to.hash};
             break;
         }
         // register/:schema/:identifier/edit

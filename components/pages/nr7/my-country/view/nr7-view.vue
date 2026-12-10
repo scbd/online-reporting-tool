@@ -104,6 +104,19 @@
       return documentInfo?.value||lDocumentInfo?.value;
   })
 
+  // Deep links (#section1 .. #sectionOtherInfo): the sections render only after the record loads, so scroll once it is there,
+  // and again in init() once targets and indicators have grown sections III and IV. vue-router already decodes route.hash.
+  function scrollToHash(){
+      if (!route.hash || !import.meta.client) return;
+      window.document.getElementById(route.hash.slice(1))?.scrollIntoView();
+  }
+
+  watch(viewDocumentInfo, async (info) => {
+      if (!info) return;
+      await nextTick();
+      scrollToHash();
+  }, { immediate: true });
+
   const viewDocument:ComputedRef<ENationalReport7> = computed(()=>{
    const document = viewDocumentInfo.value;
     if(document){
@@ -166,6 +179,7 @@
         var scrollSpy = new bootstrap.ScrollSpy(window.document.body, {
           target: '#nr7-view-tabs'
         })
+        scrollToHash();
       });
   }
 
@@ -224,5 +238,9 @@
 <style scoped>
   .sticky-top{
     top: 120px;
+  }
+  /* keep a deep-linked section heading below the sticky app header */
+  .nr7-section-view > [id]{
+    scroll-margin-top: 120px;
   }
 </style>
