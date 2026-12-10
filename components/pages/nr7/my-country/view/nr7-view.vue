@@ -104,6 +104,13 @@
       return documentInfo?.value||lDocumentInfo?.value;
   })
 
+  // Deep links (#section1 .. #sectionOtherInfo): the sections render only after the record loads, so scroll once it is there
+  watch(viewDocumentInfo, async (info) => {
+      if (!info || !route.hash || !import.meta.client) return;
+      await nextTick();
+      window.document.getElementById(decodeURIComponent(route.hash.slice(1)))?.scrollIntoView();
+  }, { immediate: true });
+
   const viewDocument:ComputedRef<ENationalReport7> = computed(()=>{
    const document = viewDocumentInfo.value;
     if(document){
