@@ -9,6 +9,7 @@
                 <!-- exports are per record type (each has its own fields), so only offered when one type is selected -->
                 <nr7-export v-if="exportSchema === SCHEMAS.NATIONAL_REPORT_7" :search-query="exportSearchQuery" :schema="exportSchema"></nr7-export>
                 <export v-else-if="exportSchema" :search-query="exportSearchQuery" :schema="exportSchema"></export>
+                <NuxtLink v-if="profileCountry" class="ms-3 align-middle" :to="localePath('/countries/' + profileCountry)">{{ t('countryProfile') }}</NuxtLink>
                 <span v-if="loaded && !loading" class="ms-3 align-middle fw-semibold result-count">{{ countLabel }}</span>
             </template>
         </search-filters>
@@ -23,7 +24,8 @@
             <template #metadata="{ document }">
                 <small class="me-2 fs-6">{{ schemaLabel(document) }}</small>|
                 <small class="me-2 fs-6" v-if="document.government_EN_s">
-                    {{ document.government_EN_s }} |
+                    <!-- the whole result is a link, so the country link navigates from a click handler -->
+                    <a href="#" class="country-link" @click.prevent.stop="onCountryClick(document)">{{ document.government_EN_s }}</a> |
                 </small>
                 <span class="badge me-2" :class="isExternal(document) ? 'bg-info' : 'bg-primary'">{{ t(isExternal(document) ? 'aichiBadge' : 'kmgbfBadge') }}</span>
                 <document-dates :published-on="document.recCreationDate" :updated-on="document.recDate"></document-dates>
@@ -53,6 +55,7 @@ import { resolveSearchRecordLink } from '@/utils/search-record-link';
 const { t, te, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const localePath = useLocalePath();
 const { $appRoutes: appRoutes } = useNuxtApp();
 const realm = useRealmConfStore().realmConf?.realm;
 
@@ -81,6 +84,9 @@ const exportSchema = computed(() => {
         return types[0];
 });
 
+// the country pinned in the filters, when it is the only one
+const profileCountry = computed(() => filters.value?.countries?.length === 1 ? filters.value.countries[0] : undefined);
+
 const exportSearchQuery = computed(() => exportQuery({ text: query.value, locale: locale.value, filters: filters.value }));
 
 const countLabel = computed(() => {
@@ -96,6 +102,10 @@ function schemaLabel(document) {
     const key = `recordTypes.${document.schema_s}`;
 
     return te(key) ? t(key) : document.schema_EN_s;
+}
+
+function onCountryClick(document) {
+    router.push(localePath('/countries/' + document.government_s));
 }
 
 function isExternal(document) {

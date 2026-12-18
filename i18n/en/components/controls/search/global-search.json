@@ -2,6 +2,7 @@
     "noRecords": "There are no records to display!",
     "resultCount": "{count} record | {count} records",
     "resultCountFor": "{count} record for “{query}” | {count} records for “{query}”",
+    "countryProfile": "View country profile",
     "aichiBadge": "AICHI Targets",
     "kmgbfBadge": "KMGBF",
     "recordTypes": {

@@ -168,7 +168,7 @@ function baseQuery({ text, locale, filters }: any) {
 // The current search (text and filters) as a query for the export dialogs
 export const exportQuery = baseQuery;
 
-export async function searchGlobal({ text, locale, filters, page, rowsPerPage }: any) {
+export async function searchGlobal({ text, locale, filters, page, rowsPerPage, extraFields }: any) {
     const terms = splitTerms(text);
     const L = lang(locale);
 
@@ -176,7 +176,7 @@ export async function searchGlobal({ text, locale, filters, page, rowsPerPage }:
         ...baseQuery({ text, locale, filters }),
         start          : (page - 1) * rowsPerPage,
         rowsPerPage,
-        additionalFields: `realm_ss, titleLocal:title_${L}_t`,
+        additionalFields: `realm_ss, titleLocal:title_${L}_t${extraFields ? `, ${extraFields}` : ''}`,
         highlight     : terms.length > 0,
         highlightFields: `text_EN_txt${L === 'EN' ? '' : `,text_${L}_txt`}`,
         facet          : true,
@@ -244,3 +244,13 @@ export async function suggestGlobal({ text, locale, filters }: any) {
 
     return { terms, records: docs.slice(0, 5) };
 }
+
+// The four scorecard rows of the country profile and the record types each one covers
+export const COUNTRY_PROFILE_ROWS = [
+    { key: 'nbsap',                  schemas: ['nbsap'] },
+    { key: 'nationalTargets',        schemas: ['nationalTarget7', 'nationalTarget7Mapping'] },
+    { key: 'nationalReport7',        schemas: ['nationalReport7'] },
+    { key: 'stakeholderCommitments', schemas: ['stakeholderCommitment'] }
+];
+
+

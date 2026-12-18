@@ -23,6 +23,8 @@ import { useRoute } from 'vue-router'
 
     const route = useRoute();
     const localePath  = useLocalePath();
+    // pages can give a route param value a readable label, e.g. { al: 'Albania' }
+    const crumbLabels = useState('breadcrumbLabels', () => ({}));
 
     const breadcrumbs = computed(()=>{
         const crumbs    = [
@@ -69,7 +71,7 @@ import { useRoute } from 'vue-router'
 
                         if(route.params[paramName]){
                             
-                            text = route.params[paramName];
+                            text = crumbLabels.value[route.params[paramName]] || route.params[paramName];
 
                             for (const param in route.params) {
                                 if (Object.prototype.hasOwnProperty.call(route.params, param)) {
