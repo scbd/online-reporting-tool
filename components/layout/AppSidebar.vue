@@ -24,6 +24,11 @@
           <font-awesome-icon class="nav-icon" icon="fa-solid fa-magnifying-glass" />
         </template>
       </KmNavLink>
+      <KmNavLink :to="localePath('/countries')" :title="t('menuCountries')">
+        <template #icon>
+          <font-awesome-icon class="nav-icon" icon="fa-solid fa-earth-americas" />
+        </template>
+      </KmNavLink>
       <KmNavLink v-if="myCountryCode" :to="localePath('/countries/' + myCountryCode)" :title="t('menuCountryProfile')">
         <template #icon>
           <font-awesome-icon class="nav-icon" icon="fa-solid fa-flag" />

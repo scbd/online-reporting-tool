@@ -2,7 +2,7 @@
     <div style="position: relative;" class="un-map-container" :class="{'screenshot':screenshotOnly, 'map':!screenshotOnly}">
         <div id="map" :class="{ 'no-height d-none':imageUrl}"></div>
         <img :src="imageUrl" v-if="imageUrl" class="img-fluid map">
-        <div v-if="showEuFlag" class="eu-flag-container border border-1 border-dark" :style="flagStyle"
+        <div v-if="showEuFlag" class="eu-flag-container border border-1 border-dark" :class="{ 'eu-flag-top': euFlagTop }" :style="flagStyle"
              data-bs-toggle="tooltip" data-bs-placement="top" 
              :title="lstring(europeanUnion?.name, locale)" ref="euFlagRef">
              <img src="/eu-map-green.jpg" class="eu-flag">
@@ -20,11 +20,13 @@
     const props = defineProps({
         countryColors : { type:Array<CountryColor>, required:true},
         zoom   : { type:Number, default : 0.8 },
-        screenshotOnly: { type:Boolean, default : false }
+        screenshotOnly: { type:Boolean, default : false },
+        euFlagTop     : { type:Boolean, default : false }, // top-left instead of bottom-left, clear of the attribution text
+        countryPopup  : { type:Function, default : undefined } // (iso3, mapLabel) => popup html, or nothing for the default name popup; also makes countries clickable
     });
 
     const mapActions = inject(UNMapActionsKey);
-    const emit       = defineEmits([]);
+    const emit       = defineEmits(['countryClick', 'popupNavigate']);
 
     const countriesStore = useCountriesStore ();
     const {t, locale }   = useI18n();
@@ -41,9 +43,11 @@
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '100px',
-            height: '110px',
-            padding: '5px',
+            // euFlagTop: scales with the map (12% of its width, between 56px and 100px)
+            width: props.euFlagTop ? 'clamp(56px, 12%, 100px)' : '100px',
+            height: props.euFlagTop ? 'auto' : '110px',
+            aspectRatio: props.euFlagTop ? '100 / 110' : undefined,
+            padding: props.euFlagTop ? '3px' : '5px',
             flexDirection: 'column' // #Alignment for text
         };
     });
@@ -178,9 +182,32 @@
             closeButton: true,
             closeOnClick: false
         });
+        let popupIso3;
+        // links inside a custom popup (data-nav) navigate through the page instead of reloading it
+        popup.on('open', () => {
+            popup.getElement().addEventListener('click', (event) => {
+                const link = event.target.closest('a[data-nav]');
+                if (link && !event.metaKey && !event.ctrlKey) {
+                    event.preventDefault();
+                    emit('popupNavigate', link.getAttribute('href'));
+                }
+            });
+        });
 
         map.on('mousemove', 'bnda', function (e) {
             map.getCanvas().style.cursor = 'pointer';
+            if (props.countryPopup) {
+                const iso3 = e.features[0].properties.ISO3CD;
+                // the card stays where it opened while the pointer is on the same country, so it can be moved into to use its links
+                if (popup.isOpen() && iso3 === popupIso3)
+                    return;
+                const html = props.countryPopup(iso3, e.features[0].properties.MAPLAB);
+                if (html) {
+                    popupIso3 = iso3;
+                    popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
+                    return;
+                }
+            }
 
             if (e.features[0].properties.STSCOD == 1) {
                 var html = "<p class='stscod1'>" + e.features[0].properties.MAPLAB.toUpperCase() + "</p>";
@@ -246,6 +273,9 @@
 
         });
 
+        if (props.countryPopup) {
+            map.on('click', 'bnda', (e) => emit('countryClick', e.features[0].properties.ISO3CD));
+        }
         map.on('load', () => {
             
             map.addControl(new mapboxgl.NavigationControl());   
@@ -407,11 +437,27 @@
         left: 10px;
         z-index: 5;
     }
+    .eu-flag-top {
+        top: 5px;
+        bottom: auto;
+    }
     .eu-flag {
         height: auto;
         width: 100%;
         object-fit: contain;
         flex: 1; /* Take available space */
+    }
+    .eu-flag-top {
+        overflow: hidden;
+        background: #fff;
+    }
+    .eu-flag-top .eu-flag {
+        min-height: 0;
+    }
+    .eu-flag-top .eu-text {
+        font-size: clamp(7px, 1.1vw, 10px);
+        text-align: center;
+        overflow-wrap: anywhere;
     }
     .eu-text {
         font-size: 10px;

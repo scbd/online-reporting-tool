@@ -254,3 +254,28 @@ export const COUNTRY_PROFILE_ROWS = [
 ];
 
 
+// Published records per country for each profile row: { [countryCode]: { [rowKey]: count } }
+// One facet query per row; NBSAPs in Draft status do not count (same rule as the country profile)
+export async function countRecordsByCountry() {
+    const results = await Promise.all(COUNTRY_PROFILE_ROWS.map(row => queryIndex(parseSolrQuery({
+        query      : '*:*',
+        fieldQuery : compact([arrayQuery('schema_s', row.schemas), row.key === 'nbsap' && '-statusOfTheDocument_EN_s:Draft']),
+        realmQuery : realmQuery(),
+        rowsPerPage: 0,
+        facet      : true,
+        facetFields: [COUNTRY_FIELD, COVERAGE_COUNTRY_FIELD, JURISDICTION_COUNTRY_FIELD]
+    }))));
+
+    const counts: { [code: string]: { [key: string]: number } } = {};
+
+    COUNTRY_PROFILE_ROWS.forEach((row, i) => {
+        const byCountry = sumCounts(results[i].facets?.[COUNTRY_FIELD], results[i].facets?.[COVERAGE_COUNTRY_FIELD], results[i].facets?.[JURISDICTION_COUNTRY_FIELD]);
+
+        Object.entries(byCountry).forEach(([code, n]) => {
+            counts[code] = counts[code] || {};
+            counts[code][row.key] = n;
+        });
+    });
+
+    return counts;
+}
