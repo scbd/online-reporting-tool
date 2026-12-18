@@ -29,6 +29,9 @@
             </div> 
           </slot>         
       </template>
+      <template v-if="$slots.tag" #tag="{option, search, remove}">
+        <slot name="tag" :option="option" :search="search" :remove="remove"></slot>
+      </template>
       <template #option="{option, index, search}">
         <slot name="option" :option="option" :index="index" :search="search"></slot>
       </template>

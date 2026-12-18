@@ -59,6 +59,14 @@
             <CIcon class="mx-2" icon="cil-list" size="lg" />            
           </NuxtLink>
         </CNavItem> -->
+        <CNavItem class="d-none d-md-flex align-items-center me-2">
+          <global-search-box v-model="searchText" compact style="width: 14rem" @on-search="onHeaderSearch"></global-search-box>
+        </CNavItem>
+        <CNavItem class="d-md-none">
+          <NuxtLink class="nav-link" :to="localePath('/search')" :aria-label="t('menuSearch')">
+            <font-awesome-icon icon="fa-solid fa-magnifying-glass" />
+          </NuxtLink>
+        </CNavItem>
         <CNavItem>
           <span class="nav-link" id="languages">
             <CDropdown variant="nav-item">
@@ -140,6 +148,10 @@ import { useColorModes } from '@coreui/vue'
 import { cilSun, cilContrast } from '@coreui/icons';
 
     const { setLocale, } = useI18n()
+    const route = useRoute();
+    const router = useRouter();
+    const localePath = useLocalePath();
+    const searchText = ref('');
     const switchLocalePath = useSwitchLocalePath();
     const { t } = useI18n()
     const userPreferences = useUserPreferencesStore();
@@ -148,6 +160,20 @@ import { cilSun, cilContrast } from '@coreui/icons';
 
     const  { SITE_ALERT, SITE_ALERT_LEVEL } = useRuntimeConfig().public;
     
+    // the header box only launches a search; it is emptied on every navigation
+    watch(() => route.fullPath, () => { searchText.value = ''; });
+
+    async function onHeaderSearch(text){
+      const query = (text || '').trim();
+      const onSearchPage = /\/search\/?$/.test(route.path);
+
+      // on the search page keep the filters; elsewhere start a fresh search
+      await router.push({
+        path : localePath('/search'),
+        query: onSearchPage ? { ...route.query, q: query || undefined, page: 1 } : { q: query || undefined }
+      });
+    }
+
     async function switchLocale (locale){
       setLocale(locale);
       const newLocalePath = switchLocalePath(locale);

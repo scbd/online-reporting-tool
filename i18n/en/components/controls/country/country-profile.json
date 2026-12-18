@@ -1,0 +1,25 @@
+{
+    "loadFailed": "The country profile could not be loaded.",
+    "notReported": "Nothing published yet",
+    "newest": "Latest: {date}",
+    "viewRecords": "View records",
+    "stakeholderNote": "Made by stakeholders, not the government",
+    "alignment": "GBF targets covered by national targets",
+    "rows": {
+        "nbsap": "NBSAP",
+        "nationalTargets": "National targets",
+        "nationalReport7": "7th national report",
+        "stakeholderCommitments": "Stakeholder commitments"
+    },
+    "freshness": {
+        "current": "Current",
+        "dated": "Dated",
+        "stale": "Stale",
+        "none": "None"
+    },
+    "headlineNbsap": "{status} {year}",
+    "headlineTargets": "{count} target | {count} targets",
+    "headlineMappings": "{count} target mapping | {count} target mappings",
+    "headlineNr7": "Submitted {year}",
+    "headlineCommitments": "{count} commitment | {count} commitments"
+}

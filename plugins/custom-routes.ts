@@ -94,10 +94,6 @@ function findMatchingRoute($appRoutes, to, from){
             query  : ['documentID'],
             url    : $appRoutes.DATABASE.replace(':identifier', ':documentID')
         },
-        searchView : {
-            regex  :  /search\/(\/([A-Za-z0-9]+))?/i,
-            url    : $appRoutes.NATIONAL_TARGETS
-        },
         workflowRequests : {
             regex  :  /\/management\/requests(\/([A-Za-z0-9]+))?/i,
             url    : $appRoutes.WORKFLOWS_REQUESTS

@@ -18,7 +18,22 @@
     </CSidebarHeader>
 
     <CSidebarNav>
-      <KmNavLink :to="localePath('/dashboard')" icon="cil-speedometer" :title="t('menuDashboard')"></KmNavLink>      
+      <KmNavLink :to="localePath('/dashboard')" icon="cil-speedometer" :title="t('menuDashboard')"></KmNavLink>
+      <KmNavLink :to="localePath('/search')" :title="t('menuSearch')">
+        <template #icon>
+          <font-awesome-icon class="nav-icon" icon="fa-solid fa-magnifying-glass" />
+        </template>
+      </KmNavLink>
+      <KmNavLink :to="localePath('/countries')" :title="t('menuCountries')">
+        <template #icon>
+          <font-awesome-icon class="nav-icon" icon="fa-solid fa-earth-americas" />
+        </template>
+      </KmNavLink>
+      <KmNavLink v-if="myCountryCode" :to="localePath('/countries/' + myCountryCode)" :title="t('menuCountryProfile')">
+        <template #icon>
+          <font-awesome-icon class="nav-icon" icon="fa-solid fa-flag" />
+        </template>
+      </KmNavLink>
       <!-- <li class="nav-title" v-if="menuAccess[appRoutes.NATIONAL_TARGETS]">
         {{t('menuNbsaps')}}
       </li> -->
@@ -166,6 +181,8 @@ export default {
       return route.fullPath.indexOf(path)>=0
     }
 
+    const myCountryCode = useAuth()?.user?.value?.government?.toLowerCase();
+
     const isDevelopment = ACCOUNTS_HOST_URL.indexOf('accounts.cbddev.xyz')>=0
     
     return {
@@ -173,6 +190,7 @@ export default {
       sidebarVisible: true,
       appRoutes,
       menuAccess,
+      myCountryCode,
       localePath,
       t,
       isChildRouteActive,

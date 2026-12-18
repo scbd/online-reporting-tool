@@ -12,9 +12,14 @@ const {t} = useI18n();
 </script>
 <i18n src="@/i18n/dist/pages/search/index.json"></i18n>
 <template>
-  <div>
-    <code>
-        {{ t('welcomeToSearch') }}   
-    </code>
-  </div>
+  <CCard>
+    <CCardHeader>
+      <CIcon name="cil-grid" /> {{ t('title') }}
+    </CCardHeader>
+    <CCardBody>
+      <km-suspense>
+        <global-search></global-search>
+      </km-suspense>
+    </CCardBody>
+  </CCard>
 </template>

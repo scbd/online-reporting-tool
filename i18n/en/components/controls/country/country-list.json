@@ -1,0 +1,19 @@
+{
+    "loadFailed": "The country list could not be loaded.",
+    "modeAll": "All records",
+    "nationalRecords": "National records",
+    "searchCountries": "Search countries",
+    "sortBy": "Sort by",
+    "sortNameAsc": "Name (A to Z)",
+    "sortNameDesc": "Name (Z to A)",
+    "sortMost": "Most {type}",
+    "countryCount": "{count} country | {count} countries",
+    "country": "Country",
+    "noCountries": "No countries match.",
+    "rows": {
+        "nbsap": "NBSAP",
+        "nationalTargets": "National targets",
+        "nationalReport7": "7th national report",
+        "stakeholderCommitments": "Stakeholder commitments"
+    }
+}
