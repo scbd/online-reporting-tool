@@ -18,7 +18,12 @@
     </CSidebarHeader>
 
     <CSidebarNav>
-      <KmNavLink :to="localePath('/dashboard')" icon="cil-speedometer" :title="t('menuDashboard')"></KmNavLink>      
+      <KmNavLink :to="localePath('/dashboard')" icon="cil-speedometer" :title="t('menuDashboard')"></KmNavLink>
+      <KmNavLink :to="localePath('/search')" :title="t('menuSearch')">
+        <template #icon>
+          <font-awesome-icon class="nav-icon" icon="fa-solid fa-magnifying-glass" />
+        </template>
+      </KmNavLink>
       <!-- <li class="nav-title" v-if="menuAccess[appRoutes.NATIONAL_TARGETS]">
         {{t('menuNbsaps')}}
       </li> -->

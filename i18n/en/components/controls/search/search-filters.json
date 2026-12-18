@@ -5,6 +5,10 @@
 
     "filterByGlobalTargets":"Global targets",
     "filterByGlobalGoals":"Global goals",
+    "filterByHeadlineIndicators":"Headline indicators",
+    "filterByComponentIndicators":"Component indicators",
+    "filterByComplementaryIndicators":"Complementary indicators",
+    "filterByBinaryIndicators":"Binary indicators",
     "filterByCountries":"Countries",
     "filterByRegions":"Regions",
     "filterByRecordType": "Record Type"

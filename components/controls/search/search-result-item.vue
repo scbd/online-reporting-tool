@@ -1,10 +1,11 @@
 <template>
-    <km-link :to="viewUrl(document)" :target="linkTarget" class="unset-anchor search-item" title="">
+    <km-link :to="link.url" :target="link.external ? '_blank' : linkTarget" class="unset-anchor search-item" title="">
         <CCard class="mb-3 border-left-3 border-left-info">
             <CCardBody>
                 <CCardTitle>{{document.recTitle}}</CCardTitle>
                 <CCardText>
-                    <div class="limited-text">{{ document.recSummary }}</div>
+                    <div v-if="document.recSnippet" class="limited-text" v-html="document.recSnippet"></div>
+                    <div v-else class="limited-text">{{ document.recSummary }}</div>
                     <div class="mt-2">
                         <span v-for="(target, index) in document.globalTargetAlignment_ss" :key="target">
                             <strong class="text-muted">{{ target }}</strong>
@@ -35,7 +36,8 @@
 <script setup lang="ts">
 //@ts-nocheck
     import KmLink from '../KmLink.vue';
-    import { SCHEMAS } from '@/utils';
+    import { useRealmConfStore } from '@/stores/realmConf';
+    import { resolveSearchRecordLink } from '@/utils/search-record-link';
     const props = defineProps({
         document : {type:Object, required:true},
         linkTarget : {type:String, default:'_blank'}
@@ -43,24 +45,9 @@
 
     const { $appRoutes:appRoutes } = useNuxtApp();
 
-    const viewUrl = (document:Object)=>{
-        let url = ''
-        if(document.schema_s == SCHEMAS.NATIONAL_TARGET_7)
-            url = appRoutes.NATIONAL_TARGETS_MY_COUNTRY_PART_I_VIEW;
-        else if(document.schema_s == SCHEMAS.NATIONAL_TARGET_7_MAPPING)
-            url = appRoutes.NATIONAL_TARGETS_MY_COUNTRY_PART_II_VIEW;
-        else if(document.schema_s == SCHEMAS.NATIONAL_NBSAP)
-            url = appRoutes.NATIONAL_REPORTS_NBSAP_VIEW;
-        else if(document.schema_s == SCHEMAS.NATIONAL_REPORT_7)
-            url = appRoutes.NATIONAL_REPORTS_NR7_VIEW;
-            
-        else
-            url = document.url_ss[0];
-           
-        const path = url.replace(':identifier', document.identifier_s);
+    const realm = useRealmConfStore().realmConf?.realm;
 
-        return path;
-    }
+    const link = computed(()=> resolveSearchRecordLink(props.document, appRoutes, realm));
 </script>
 
 <style scoped>

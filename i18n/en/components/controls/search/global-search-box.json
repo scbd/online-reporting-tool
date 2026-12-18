@@ -1,0 +1,17 @@
+{
+    "placeholder": "Search records",
+    "searchLabel": "Search all records",
+    "search": "Search",
+    "aichiBadge": "AICHI Targets",
+    "kmgbfBadge": "KMGBF",
+    "recordTypes": {
+        "nbsap": "NBSAP",
+        "nationalTarget7": "National target",
+        "nationalTarget7Mapping": "National target mapping",
+        "nationalReport7": "7th national report",
+        "stakeholderCommitment": "Stakeholder commitment",
+        "nationalTarget": "National target (6th national report)",
+        "nationalAssessment": "National assessment (6th national report)",
+        "nationalReport6": "6th national report"
+    }
+}

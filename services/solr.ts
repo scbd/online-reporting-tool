@@ -114,7 +114,8 @@ export async function queryIndex(searchQuery: Object) {
 
     const searchResult = {
         docs: result.response.docs,
-        numFound: result.response.numFound
+        numFound: result.response.numFound,
+        highlighting: result.highlighting
     }
 
     if (searchQuery.facet) { /// Normalize Facets   
@@ -143,7 +144,8 @@ export function parseSolrQuery(searchQuery: Object, locale: String) {
 
     var fieldQueries = _.flatten(['_state_s:public', searchQuery.fieldQuery]);
 
-    fieldQueries.push('realm_ss:' + realmConf?.realm?.toLowerCase())
+    // realmQuery lets a caller widen the realm filter (e.g. global search also reads legacy CHM records)
+    fieldQueries.push(searchQuery.realmQuery || 'realm_ss:' + realmConf?.realm?.toLowerCase())
 
     var queryListParameters = {
         df: localizeFields(searchQuery.df || 'text_EN_txt'),
